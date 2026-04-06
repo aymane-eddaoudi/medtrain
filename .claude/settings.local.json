@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python:*)",
+      "Bash(python3 /c/Users/brahi/OneDrive/Documents/D2S/medtrain/venv/Scripts/python.exe -c ':*)",
+      "Bash(docker compose:*)",
+      "Bash(SECRET_KEY=test DB_PASSWORD=test docker compose config --quiet)",
+      "Bash(SECRET_KEY=test DB_PASSWORD=test docker compose config)"
+    ]
+  }
+}
