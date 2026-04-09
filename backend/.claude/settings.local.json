@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/brahi/OneDrive/Documents/D2S/medtrain/**)",
+      "Bash(python -m pytest apps/analytics/tests.py ml/tests_adapters.py ml/tests_registry.py -v --tb=short)",
+      "Bash(python -m pytest --tb=short -q)",
+      "Bash(python -m pytest apps/results/tests.py ml/tests_gradcam.py -v --tb=short)",
+      "Bash(python -m pytest apps/analytics/tests.py -v --tb=short)",
+      "Bash(python -c ':*)"
+    ]
+  }
+}

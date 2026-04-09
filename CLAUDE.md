@@ -10,7 +10,8 @@
 
 - Les **professeurs** créent des exercices et des examens basés sur des datasets d'images médicales.
 - Les **étudiants** s'entraînent à diagnostiquer des images, reçoivent un score et un feedback détaillé sur leurs erreurs.
-- Un **modèle IA** (transfer learning sur EfficientNet-B0) est fine-tuné sur chaque dataset uploadé par un prof.
+- Trois domaines médicaux fixes : **Radiologie** (Pneumonie), **Dermatologie** (Mélanome), **Ophtalmologie** (Rétinopathie diabétique).
+- Les modèles ML sont des modèles **pré-entraînés HuggingFace**, pas de fine-tuning custom.
 - L'application existe en deux versions : **web** (Django + React) et **mobile** (Kotlin/Android).
 
 ---
@@ -24,8 +25,8 @@
 | Authentification | JWT (simplejwt) + OAuth2 institutionnel (django-allauth) |
 | Stockage fichiers | MinIO (self-hosted) ou AWS S3 |
 | Tâches async | Celery + Redis |
-| IA / ML | PyTorch + torchvision (EfficientNet-B0) |
-| MLOps | MLflow (tracking modèles, métriques, versions) |
+| IA / ML | HuggingFace Transformers + PyTorch (modèles pré-entraînés) |
+| Base analytique | SQLite (logs ETL + métriques ML, séparée du transactionnel) |
 | Frontend web | React + DM Sans / Syne (design SaaS épuré, palette teal) |
 | Mobile | Kotlin / Android |
 | DevOps | Docker + Docker Compose, CI/CD GitHub Actions |
@@ -224,21 +225,22 @@ Règle : images malade / sain **équilibrées** dans chaque session (50/50 par d
 
 ---
 
-## Pipeline IA (Celery + PyTorch)
+## Pipeline ETL (Celery async)
 
-```
-1. Prof uploade un dataset (.zip d'images labelisées)
-2. Celery task : extraction + validation + normalisation
-3. Fine-tuning EfficientNet-B0 (pré-entraîné ImageNet)
-4. MLflow : log accuracy, loss, confusion matrix, version
-5. Si accuracy >= seuil (configurable, défaut 80%) → modèle activé
-6. DiseaseModel mis à jour en base
-7. Notification prof : "Modèle prêt"
-```
+3 domaines fixes avec modèles HuggingFace pré-chargés :
 
-Chaque maladie a son propre modèle versionné. Le fine-tuning est **incrémental** : si un nouveau dataset est uploadé pour une maladie existante, on repart du dernier modèle actif.
+| Domaine | Pathologie | Modèle HuggingFace | Adaptateur |
+|---|---|---|---|
+| Radiologie | Pneumonie | nickmuchi/vit-finetuned-chest-xray-pneumonia | chest_adapter (256x256, gris) |
+| Dermatologie | Mélanome | anonymous-german-shepherd/skin-cancer | skin_adapter (224x224, RGB) |
+| Ophtalmologie | Rétinopathie | modèle HuggingFace équivalent | fundus_adapter (299x299, RGB) |
 
-Grad-CAM est calculé **post-inférence** uniquement sur les images répondues incorrectement, pour économiser les ressources.
+Étapes :
+1. Prof uploade images (ZIP) → lié à un domaine fixe
+2. Celery : Extract → Validate → Transform (adaptateur) → Load
+3. PostgreSQL : images originales + préprocessées
+4. SQLite : logs ETL structurés (pipeline_run_id, step, status, duration_ms)
+5. Inférence HuggingFace à la demande (modèles en cache local ml_cache/)
 
 ---
 
@@ -307,12 +309,13 @@ GET    /api/courses/{id}/
 - [x] Docker Compose (backend + PostgreSQL + Redis + MinIO)
 - [x] CI/CD GitHub Actions
 
-### Phase 2 — Intégration IA (après Phase 1)
-- [ ] Pipeline Celery fine-tuning EfficientNet
-- [ ] Intégration MLflow
-- [ ] Inférence + Grad-CAM
-- [ ] Feedback intelligent (renvoi vers cours)
-- [ ] MLOps : monitoring drift, retraining automatique
+### Phase 2 — Intégration IA
+- [ ] Chargement modèles HuggingFace + cache local (ml_cache/)
+- [ ] Adaptateurs preprocessing par domaine (chest, skin, fundus)
+- [ ] Inférence HuggingFace sur images préprocessées
+- [ ] Base SQLite analytique (ETLLog, ModelMetric)
+- [ ] Feedback étudiant (score de confiance ML)
+- [ ] Dashboard analytique prof (SQLite queries)
 - [ ] Tests de performance (Locust)
 
 ---
