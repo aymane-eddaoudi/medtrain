@@ -6,7 +6,19 @@
       "Bash(python -m pytest --tb=short -q)",
       "Bash(python -m pytest apps/results/tests.py ml/tests_gradcam.py -v --tb=short)",
       "Bash(python -m pytest apps/analytics/tests.py -v --tb=short)",
-      "Bash(python -c ':*)"
+      "Bash(python -c ':*)",
+      "Bash(npm --version)",
+      "Read(//c/Users/brahi/AppData/Roaming/npm/**)",
+      "Read(//c/Program Files/nodejs/**)",
+      "Bash(powershell.exe -Command \"node --version\")",
+      "Bash(cmd.exe /c \"node --version\")",
+      "Bash(\"/c/Program Files/nodejs/node.exe\" --version)",
+      "Bash(\"/c/Program Files/nodejs/npm.cmd\" --version)",
+      "Bash(\"/c/Program Files/nodejs/npm\" --version)",
+      "Bash(export PATH=\"/c/Program Files/nodejs:$PATH\")",
+      "Bash(npm create:*)",
+      "Bash(npm install:*)",
+      "Bash(npm run:*)"
     ]
   }
 }
