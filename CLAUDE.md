@@ -101,11 +101,7 @@ Professeur uploade ZIP d'images brutes (pas de sous-dossiers requis)
 
 ---
 
-## Comptes de test
 
-- Admin : admin@test.com / achraf2!4
-- Professeur : professor@test.com / achraf2!4
-- Étudiant : student@test.com / achraf2!4
 
 ## Accès
 
