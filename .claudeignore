@@ -1,0 +1,7 @@
+backend/ml_cache/
+backend/staticfiles/
+backend/media/
+node_modules/
+.git/
+*.pyc
+__pycache__/
