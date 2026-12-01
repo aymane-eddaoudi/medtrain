@@ -1,6 +1,6 @@
 # MedTrain AI
 
-[![CI](https://github.com/Aymane7236/medtrain/actions/workflows/ci.yml/badge.svg)](https://github.com/Aymane7236/medtrain/actions/workflows/ci.yml)
+[![CI](https://github.com/aymane-eddaoudi/medtrain/actions/workflows/ci.yml/badge.svg)](https://github.com/aymane-eddaoudi/medtrain/actions/workflows/ci.yml)
 
 A medical imaging training platform: professors upload raw image datasets, a machine learning pipeline labels
 them automatically, and students practice diagnosing the images with feedback based on the model's confidence score.
