@@ -2,23 +2,42 @@
 
 [![CI](https://github.com/Aymane7236/medtrain/actions/workflows/ci.yml/badge.svg)](https://github.com/Aymane7236/medtrain/actions/workflows/ci.yml)
 
-A medical education platform where professors create image-based diagnostic exercises
-and students practice diagnosing medical images with AI feedback.
+A medical imaging training platform: professors upload raw image datasets, a machine learning pipeline labels
+them automatically, and students practice diagnosing the images with feedback based on the model's confidence score.
 
----
+Final-year engineering project (PFA) at ENSIAS, built by a team of two (Aymane Eddaoudi and Achraf).
+
+## What the project does
+
+- **Automated ETL pipeline:** a professor uploads a ZIP of raw images. A Celery task extracts, validates and
+  transforms each image, runs ML inference to label it, then loads it into MinIO object storage (S3 compatible).
+- **ML inference with pre-trained vision models:** Hugging Face Vision Transformers classify each image and
+  return a confidence score used in student feedback. Grad-CAM heatmaps help explain predictions.
+- **Analytics:** ETL audit logs, model performance metrics and per-exercise KPIs for professors and admins.
+- **Training sessions:** students diagnose randomized image sets and receive a score with per-image feedback.
+
+## ML models
+
+| Domain | Hugging Face model | Status |
+|---|---|---|
+| Radiology (pneumonia) | `nickmuchi/vit-finetuned-chest-xray-pneumonia` | Working |
+| Dermatology (melanoma) | `SeyedAli/Melanoma-Classification` | Working |
+| Ophthalmology (diabetic retinopathy) | placeholder | No compatible model found yet |
+
+Models run on CPU (PyTorch) and are loaded from a local cache, so inference works offline.
 
 ## Stack
 
 | Layer | Tech |
 |---|---|
-| Backend | Django 6 + Django REST Framework |
-| Database | PostgreSQL 16 |
-| Task queue | Celery + Redis |
-| File storage | MinIO (dev) / AWS S3 (prod) |
-| AI pipeline | PyTorch + EfficientNet-B0 (Phase 2) |
+| ML | PyTorch (CPU), Hugging Face Transformers, Grad-CAM |
+| Data pipeline | Celery + Redis (async ETL), MinIO via boto3 |
+| Backend API | Django + Django REST Framework |
+| Database | PostgreSQL |
 | Auth | JWT + OAuth2 (Google / Microsoft) |
-| Frontend | React (Phase 2) |
-| Mobile | Kotlin / Android (Phase 2) |
+| Frontend | React + Vite + Tailwind CSS |
+| Quality | GitHub Actions CI (flake8 + pytest), 300+ automated tests, Locust load tests |
+| Infrastructure | Docker + Docker Compose |
 
 ## Quick start (Docker)
 
@@ -47,12 +66,13 @@ python -m pytest apps/ -q
 
 ```
 medtrain/
-├── backend/          Django app (apps/, config/, ml/, tasks/)
-├── frontend/         React app (Phase 2)
-├── mobile/           Kotlin Android app (Phase 2)
-├── docs/             Architecture & API docs
-├── docker-compose.yml
-└── docker-compose.override.yml  (dev overrides)
+├── backend/
+│   ├── apps/        Django apps (datasets, exercises, results, analytics, ...)
+│   ├── ml/          Model registry, adapters, predictor, Grad-CAM
+│   └── tasks/       Celery tasks
+├── frontend/        React app
+├── locustfile.py    Load tests
+└── docker-compose.yml
 ```
 
 ## API overview
@@ -115,10 +135,10 @@ print('Seed users ready.')
 ### Running Locust
 
 ```bash
-# Interactive web UI — open http://localhost:8089 and set users/spawn-rate
+# Interactive web UI - open http://localhost:8089 and set users/spawn-rate
 locust -f locustfile.py --host=http://localhost:8000
 
-# Headless (CI/CD) — staged ramp-up via MedTrainLoadShape, 5-minute run
+# Headless (CI/CD) - staged ramp-up via MedTrainLoadShape, 5-minute run
 locust -f locustfile.py --host=http://localhost:8000 --headless
 
 # Simple constant load (overrides the built-in shape)
@@ -138,7 +158,7 @@ locust -f locustfile.py --host=http://localhost:8000 --headless
 | Ramp up (low) | 0 – 30 s | 0 → 10 | 2/s |
 | Ramp up (mid) | 30 – 90 s | 10 → 30 | 4/s |
 | Ramp up (full) | 90 – 150 s | 30 → 50 | 5/s |
-| Steady state | 150 – 270 s | 50 | — |
+| Steady state | 150 – 270 s | 50 | - |
 | Cool down | 270 – 300 s | 50 → 0 | 10/s |
 
 ### Interpreting results
